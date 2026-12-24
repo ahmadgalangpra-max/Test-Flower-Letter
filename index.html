@@ -1,14 +1,14 @@
 <!doctype html>
-<html lang="en">
+<html lang="id">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#070306">
-<title>The Language of Love — Typography Flower</title>
+<title>Rose of Love — I Love You in 117 Languages</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#070306;color:#fff;font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif}
 #stage{position:fixed;inset:0}canvas{display:block;width:100%;height:100%;touch-action:none}
-#intro{position:fixed;left:0;right:0;bottom:5.5vh;text-align:center;pointer-events:none;text-shadow:0 0 18px #ff4d9d88}
+#intro{position:fixed;left:0;right:0;bottom:2.2vh;text-align:center;pointer-events:none;text-shadow:0 0 18px #ff4d9d88}
 #eyebrow{font:11px ui-monospace,monospace;letter-spacing:.42em;color:#f18bb7;margin-bottom:12px}
 h1{font-size:clamp(28px,5vw,56px);line-height:1.02;margin:0;font-weight:650;letter-spacing:-.04em}
 h1 span{color:#ff6fae}
@@ -18,7 +18,7 @@ h1 span{color:#ff6fae}
 #loading{position:fixed;inset:0;display:grid;place-items:center;background:#070306;z-index:5;color:#f5a0c2;font:12px ui-monospace,monospace;letter-spacing:.15em;transition:opacity .8s}
 #loading.hide{opacity:0;pointer-events:none}
 #credit{position:fixed;bottom:12px;left:16px;color:#765568;font:9px ui-monospace,monospace;opacity:.7}
-@media(max-width:600px){#intro{bottom:7vh}#hint{font-size:9px}#replay{top:12px;right:12px}}
+@media(max-width:600px){#intro{bottom:1.5vh}#hint{font-size:9px}#replay{top:12px;right:12px}}
 </style>
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}
@@ -29,7 +29,7 @@ h1 span{color:#ff6fae}
 <div id="loading">GROWING WORDS INTO A FLOWER…</div>
 <button id="replay" type="button">↻ REPLAY</button>
 <div id="intro"><div id="eyebrow">I LOVE YOU · 117 LANGUAGES</div><h1>the language<br>of <span>love</span></h1><div id="hint">DRAG TO ORBIT · SCROLL TO ZOOM · PRESS R TO REPLAY</div></div>
-<div id="credit">TYPOGRAPHY FLOWER · INSPIRED BY THE PROVIDED SOURCE CODE</div>
+<div id="credit">A ROSE MADE FROM “I LOVE YOU” IN LANGUAGES AROUND THE WORLD</div>
 <script type="module">
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
@@ -44,8 +44,8 @@ const stage=document.getElementById('stage');
 const scene=new THREE.Scene();
 scene.background=new THREE.Color('#070306');
 scene.fog=new THREE.FogExp2('#070306',.026);
-const camera=new THREE.PerspectiveCamera(38,innerWidth/innerHeight,.05,250);
-camera.position.set(3,2,4);
+const camera=new THREE.PerspectiveCamera(innerWidth<600?42:36,innerWidth/innerHeight,.05,250);
+camera.position.set(0,7.4,18);
 const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));
 renderer.setSize(innerWidth,innerHeight);
@@ -61,19 +61,43 @@ const key=new THREE.PointLight(0xff8bb8,75,35);key.position.set(3,8,5);scene.add
 const rim=new THREE.SpotLight(0xffe2b8,85,45,Math.PI/5,.8);rim.position.set(-6,10,-4);scene.add(rim);
 
 const controls=new OrbitControls(camera,renderer.domElement);
-controls.enabled=false;controls.enableDamping=true;controls.dampingFactor=.06;controls.autoRotate=true;controls.autoRotateSpeed=.35;
-controls.minDistance=2.5;controls.maxDistance=30;controls.maxPolarAngle=Math.PI/2-.04;controls.enablePan=false;
+controls.enabled=false;controls.enableDamping=true;controls.dampingFactor=.06;controls.autoRotate=false;
+controls.minDistance=11;controls.maxDistance=25;controls.maxPolarAngle=Math.PI/2-.04;controls.enablePan=false;
 
 function seeded(seed){let a=seed>>>0;return()=>{a=(a+0x6d2b79f5)|0;let t=Math.imul(a^(a>>>15),1|a);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296}}
 const rnd=seeded(11);
-function makeTextTexture(color='#f7a4c5',font='600 27px serif'){
-  const c=document.createElement('canvas');c.width=1024;c.height=256;
-  const x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);
-  x.font=font;x.textBaseline='middle';x.fillStyle=color;
-  x.shadowColor=color;x.shadowBlur=5;
-  let px=0,row=0;
-  while(row<4){px=0;while(px<c.width){const p=phrasePool[Math.floor(rnd()*phrasePool.length)];x.fillText(p,px,32+row*64);px+=Math.max(100,x.measureText(p).width+26)}row++}
-  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=THREE.RepeatWrapping;t.wrapT=THREE.ClampToEdgeWrapping;t.anisotropy=8;return t;
+function makeTextTexture(color='#f7a4c5',font='600 23px Georgia, serif'){
+  // A dense multilingual text field. The petal geometry clips this texture
+  // into the actual outline of each rose petal, so the words become the petals.
+  const c=document.createElement('canvas');
+  c.width=2048;c.height=768;
+  const x=c.getContext('2d');
+  x.clearRect(0,0,c.width,c.height);
+  x.textBaseline='middle';
+  x.fillStyle=color;
+  x.shadowColor=color;
+  x.shadowBlur=3;
+  const rowHeight=48;
+  for(let row=0;row<16;row++){
+    let px=(row%2)*-90;
+    let guard=0;
+    while(px<c.width+180 && guard<100){
+      const p=phrasePool[Math.floor(rnd()*phrasePool.length)];
+      const size=18+Math.floor(rnd()*5);
+      x.font=`${rnd()>.72?'700':'600'} ${size}px ${font.includes('Georgia')?'Georgia, serif':'serif'}`;
+      const width=x.measureText(p).width;
+      x.fillText(p,px,row*rowHeight+rowHeight/2);
+      px+=Math.max(90,width+34);
+      guard++;
+    }
+  }
+  const t=new THREE.CanvasTexture(c);
+  t.colorSpace=THREE.SRGBColorSpace;
+  t.wrapS=THREE.RepeatWrapping;
+  t.wrapT=THREE.ClampToEdgeWrapping;
+  t.anisotropy=8;
+  t.needsUpdate=true;
+  return t;
 }
 const pinkTex=makeTextTexture('#ff8ab8','600 26px Georgia,serif');
 const greenTex=makeTextTexture('#70d69b','600 25px Georgia,serif');
@@ -87,44 +111,65 @@ const stem=new THREE.Mesh(stemGeo,stemMat);stem.position.y=3;stemGroup.add(stem)
 stemGroup.scale.y=.001;
 
 function petalGeometry(L,W,phi,bend,seed){
-  const U=28,V=12,positions=[],uv=[],indices=[];
-  const theta=seed;
+  // One cupped petal: local +X points outward from the flower centre.
+  const U=30,V=16,positions=[],uv=[],indices=[];
   for(let i=0;i<=U;i++){
     const u=i/U;
-    const x=2*Math.pow(u,1.3)-1;
-    const shape=Math.sqrt(Math.max(0,1-Math.pow(Math.abs(x),2.4)));
-    const ang=phi+bend*Math.pow(u,1.5);
-    const radial=.23+Math.sin(ang)*L*u;
-    const y=Math.cos(ang)*L*u;
+    const shape=Math.pow(Math.max(0,Math.sin(Math.PI*Math.pow(u,.82))),.72);
+    const radial=.12+L*u;
     for(let j=0;j<=V;j++){
       const v=j/V*2-1;
       const width=W*shape*v;
-      const wrap=.12+radial*.24;
-      const a=theta+width/Math.max(.2,wrap);
-      const xx=Math.cos(theta)*radial+Math.cos(a)*Math.abs(width)*.12;
-      const zz=Math.sin(theta)*radial+Math.sin(a)*Math.abs(width)*.12;
-      const cup=.16*width*width*(.4+.6*u)+.035*Math.sin(u*12+v*3)*v*v;
-      positions.push(xx,y+cup,zz);
-      uv.push(u*2,j/V);
+      const x=radial;
+      const z=width;
+      const cup=.28*shape*(v*v)+.10*Math.sin(Math.PI*u)+L*u*Math.sin(phi);
+      const y=.04+cup+bend*u*u*.10;
+      positions.push(x,y,z);
+      uv.push(u,j/V);
     }
   }
-  for(let i=0;i<U;i++)for(let j=0;j<V;j++){const a=i*(V+1)+j,b=a+V+1;indices.push(a,b,a+1,b,b+1,a+1)}
-  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(indices);g.computeVertexNormals();return g;
+  for(let i=0;i<U;i++)for(let j=0;j<V;j++){
+    const a=i*(V+1)+j,b=a+V+1;
+    indices.push(a,a+1,b,b,a+1,b+1);
+  }
+  const g=new THREE.BufferGeometry();
+  g.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
+  g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
+  g.setIndex(indices);g.computeVertexNormals();return g;
 }
 const petals=[];
 const GOLDEN=137.50776*Math.PI/180;
 const palette=['#f17aaa','#e94f96','#f7a4c5','#fbd0dc','#c92d78'];
-for(let i=0;i<72;i++){
-  const k=i/71,theta=i*GOLDEN+(rnd()-.5)*.15;
-  const L=(.58+1.95*Math.pow(k,.75))*(.92+rnd()*.16);
-  const W=(.38+1.02*Math.pow(k,.62))*(.9+rnd()*.2);
-  const g=petalGeometry(L,W,(3+16*k)*Math.PI/180,(-(8+58*Math.pow(k,1.2)))*Math.PI/180,theta);
-  const col=palette[Math.floor(rnd()*palette.length)];
-  const tex=(i%5===0)?paleTex:pinkTex;
-  const mat=new THREE.MeshBasicMaterial({map:tex,color:col,side:THREE.DoubleSide,transparent:true,opacity:.94,depthWrite:false});
-  const mesh=new THREE.Mesh(g,mat);
-  mesh.position.y=6.05;mesh.rotation.y=theta;mesh.scale.set(.015,.015,.015);
-  flowerRoot.add(mesh);petals.push({mesh,k});
+// Three overlapping rings create a recognisable, full rose rather than a single curled leaf.
+const rings=[
+  {count:13,L:2.75,W:.92,tilt:.10,base:6.02,offset:0},
+  {count:11,L:2.18,W:.78,tilt:.27,base:6.10,offset:.20},
+  {count:9,L:1.52,W:.62,tilt:.52,base:6.18,offset:.42}
+];
+let petalIndex=0;
+for(let r=0;r<rings.length;r++){
+  const ring=rings[r];
+  for(let i=0;i<ring.count;i++){
+    const theta=(i/ring.count)*Math.PI*2+ring.offset+(rnd()-.5)*.10;
+    const g=petalGeometry(ring.L*(.94+rnd()*.12),ring.W*(.92+rnd()*.16),ring.tilt+(rnd()-.5)*.08,0,theta);
+    const col=palette[Math.floor(rnd()*palette.length)];
+    const tex=(petalIndex%6===0)?paleTex:pinkTex;
+    const mat=new THREE.MeshBasicMaterial({map:tex,color:col,side:THREE.DoubleSide,transparent:true,opacity:.98,depthWrite:true});
+    const mesh=new THREE.Mesh(g,mat);
+    mesh.position.y=ring.base;
+    mesh.rotation.y=theta;
+    mesh.scale.set(.025,.025,.025);
+    flowerRoot.add(mesh);petals.push({mesh,k:r/2});
+    petalIndex++;
+  }
+}
+// A tight inner spiral gives the centre the layered look of a rose bud.
+for(let i=0;i<7;i++){
+  const theta=i*GOLDEN;
+  const g=petalGeometry(1.02,.43,.78,0,theta);
+  const mesh=new THREE.Mesh(g,new THREE.MeshBasicMaterial({map:paleTex,color:'#f7a4c5',side:THREE.DoubleSide,transparent:true,opacity:1,depthWrite:true}));
+  mesh.position.y=6.25;mesh.rotation.y=theta;mesh.scale.set(.025,.025,.025);
+  flowerRoot.add(mesh);petals.push({mesh,k:.95});
 }
 // Green sepals beneath the bloom.
 for(let i=0;i<5;i++){
@@ -144,6 +189,69 @@ for(const cfg of [{y:1.6,a:205,l:2.3},{y:2.8,a:28,l:2.0},{y:3.8,a:118,l:1.45}]){
   geo.computeVertexNormals();const leaf=new THREE.Mesh(geo,leafMat);leaf.rotation.x=-.55;leaf.position.x=cfg.l*.48;leaf.scale.set(.01,.01,.01);group.add(leaf);stemGroup.add(group);
   gsap.to(leaf.scale,{x:1,y:1,z:1,duration:2.8,delay:4+cfg.y*.5,ease:'back.out(1.2)'});
 }
+// Hundreds of multilingual love phrases travel inward and gather on the
+// petal surfaces. As each stream arrives, the corresponding petal opens.
+const wordStreams=[];
+const wordTextureCache=new Map();
+function makeWordTexture(phrase){
+  if(wordTextureCache.has(phrase)) return wordTextureCache.get(phrase);
+  const c=document.createElement('canvas');c.width=768;c.height=128;
+  const x=c.getContext('2d');
+  x.clearRect(0,0,c.width,c.height);
+  x.font='bold 54px Georgia, serif';
+  x.textAlign='center';x.textBaseline='middle';
+  x.shadowColor='#ff72ad';x.shadowBlur=16;
+  x.fillStyle='#ffe2ee';x.fillText(phrase,c.width/2,c.height/2);
+  const tex=new THREE.CanvasTexture(c);
+  tex.colorSpace=THREE.SRGBColorSpace;
+  wordTextureCache.set(phrase,tex);
+  return tex;
+}
+function buildWordStreams(){
+  const bloomPetals=petals.filter(p=>!p.leaf);
+  const count=156;
+  for(let i=0;i<count;i++){
+    const petal=bloomPetals[i%bloomPetals.length].mesh;
+    const pos=petal.geometry.attributes.position;
+    const U=30,V=16;
+    const u=.24+rnd()*.72, v=rnd()*1.5-.75;
+    const ui=Math.min(U,Math.round(u*U));
+    const vi=Math.min(V,Math.round((v+1)*V/2));
+    const local=new THREE.Vector3().fromBufferAttribute(pos,ui*(V+1)+vi);
+    const oldScale=petal.scale.clone();
+    petal.scale.set(1,1,1);
+    petal.updateMatrix();
+    flowerRoot.updateMatrixWorld(true);
+    const target=petal.localToWorld(local.clone());
+    petal.scale.copy(oldScale);
+    petal.updateMatrix();
+    target.y+=.12;
+
+    const phrase=phrasePool[(i*7+Math.floor(rnd()*phrasePool.length))%phrasePool.length];
+    const material=new THREE.SpriteMaterial({
+      map:makeWordTexture(phrase),transparent:true,opacity:0,
+      depthWrite:false,blending:THREE.AdditiveBlending
+    });
+    const sprite=new THREE.Sprite(material);
+    const angle=rnd()*Math.PI*2;
+    const radius=5.5+rnd()*4.5;
+    const start=new THREE.Vector3(
+      Math.cos(angle)*radius,
+      1.8+rnd()*7.2,
+      Math.sin(angle)*radius
+    );
+    sprite.position.copy(start);
+    sprite.scale.set(1.25,.21,1);
+    scene.add(sprite);
+    wordStreams.push({
+      sprite,start,target,
+      delay:.8+(i/count)*3.6+rnd()*.35,
+      duration:1.45+rnd()*.75
+    });
+  }
+}
+buildWordStreams();
+
 // Small warm particles floating in the dark.
 const particleCount=700,pp=new Float32Array(particleCount*3);
 for(let i=0;i<particleCount;i++){const a=rnd()*Math.PI*2,r=2+Math.pow(rnd(),.7)*16;pp[i*3]=Math.cos(a)*r;pp[i*3+1]=rnd()*13;pp[i*3+2]=Math.sin(a)*r}
@@ -165,22 +273,34 @@ let timeline;
 function play(){
   if(timeline)timeline.kill();
   controls.enabled=false;controls.reset();
-  camera.position.set(3,2,4);camera.lookAt(0,2.8,0);
+  camera.position.set(0,7.4,18);
+  camera.lookAt(0,3.55,0);
+  flowerRoot.rotation.set(0,0,0);
   stemGroup.scale.y=.001;
-  petals.forEach(({mesh,k,leaf})=>{mesh.scale.set(.015,.015,.015);mesh.rotation.x=leaf?-.35:0});
-  timeline=gsap.timeline({onComplete:()=>{controls.enabled=true;controls.target.set(0,3.3,0)}});
-  timeline.to(stemGroup.scale,{y:1,duration:8,ease:'sine.inOut'},1);
-  timeline.to(stemGroup.position,{y:0,duration:8,ease:'sine.inOut'},1);
-  petals.forEach(({mesh,k,leaf},i)=>{
-    const delay=leaf?4.5:10+(1-k)*7+(i%7)*.035;
-    timeline.to(mesh.scale,{x:1,y:1,z:1,duration:leaf?3.5:4.5,ease:'back.out(1.1)'},delay);
-    if(!leaf)timeline.to(mesh.rotation,{x:-.08+(rnd()-.5)*.12,duration:3.5,ease:'sine.inOut'},delay);
+  petals.forEach(({mesh})=>mesh.scale.set(.025,.025,.025));
+  wordStreams.forEach(({sprite,start})=>{
+    sprite.position.copy(start);
+    sprite.material.opacity=0;
+    sprite.visible=true;
   });
-  timeline.to(camera.position,{x:7.2,y:3.2,z:4.2,duration:10,ease:'sine.inOut'},0);
-  timeline.to(camera.position,{x:-5.5,y:5.5,z:7.5,duration:6,ease:'sine.inOut'},10);
-  timeline.to(camera.position,{x:-1,y:8.5,z:10.5,duration:7,ease:'sine.inOut'},16);
-  timeline.to(camera.position,{x:2,y:4.5,z:21,duration:7,ease:'sine.inOut'},23);
-  timeline.to({}, {duration:0.01},30);
+  timeline=gsap.timeline({onComplete:()=>{controls.enabled=true;controls.target.set(0,3.8,0)}});
+  timeline.to(stemGroup.scale,{y:1,duration:2.2,ease:'power2.out'},0);
+  timeline.to(stemGroup.position,{y:0,duration:2.2,ease:'power2.out'},0);
+  petals.forEach(({mesh,k},i)=>{
+    const delay=.95+k*.62+(i%5)*.045;
+    timeline.to(mesh.scale,{x:1,y:1,z:1,duration:1.55,ease:'back.out(1.35)'},delay);
+  });
+  // Words stream from all directions, converge into petal-shaped clusters,
+  // then dissolve into the opening flower's multilingual lettering.
+  wordStreams.forEach(({sprite,target,delay,duration})=>{
+    timeline.to(sprite.material,{opacity:.95,duration:.22,ease:'power1.out'},delay);
+    timeline.to(sprite.position,{
+      x:target.x,y:target.y,z:target.z,
+      duration,ease:'power3.inOut'
+    },delay);
+    timeline.to(sprite.material,{opacity:0,duration:.42,ease:'power1.in'},delay+duration-.3);
+  });
+  timeline.to({}, {duration:7.2},0);
 }
 document.getElementById('replay').addEventListener('click',play);
 window.addEventListener('keydown',e=>{if(e.key.toLowerCase()==='r')play()});
@@ -198,7 +318,7 @@ function animate(){
 }
 animate();
 window.addEventListener('resize',()=>{
-  camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();
+  camera.aspect=innerWidth/innerHeight;camera.fov=innerWidth<600?42:36;camera.updateProjectionMatrix();
   renderer.setSize(innerWidth,innerHeight);composer.setSize(innerWidth,innerHeight);
 });
 </script>
