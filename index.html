@@ -77,17 +77,17 @@ function makeTextTexture(color='#f7a4c5',font='600 23px Georgia, serif'){
   x.fillStyle=color;
   x.shadowColor=color;
   x.shadowBlur=3;
-  const rowHeight=48;
-  for(let row=0;row<16;row++){
-    let px=(row%2)*-90;
+  const rowHeight=32;
+  for(let row=0;row<24;row++){
+    let px=(row%2)*-72;
     let guard=0;
-    while(px<c.width+180 && guard<100){
+    while(px<c.width+150 && guard<140){
       const p=phrasePool[Math.floor(rnd()*phrasePool.length)];
-      const size=18+Math.floor(rnd()*5);
+      const size=14+Math.floor(rnd()*5);
       x.font=`${rnd()>.72?'700':'600'} ${size}px ${font.includes('Georgia')?'Georgia, serif':'serif'}`;
       const width=x.measureText(p).width;
       x.fillText(p,px,row*rowHeight+rowHeight/2);
-      px+=Math.max(90,width+34);
+      px+=Math.max(68,width+22);
       guard++;
     }
   }
@@ -106,24 +106,30 @@ const paleTex=makeTextTexture('#ffd5e3','600 24px Georgia,serif');
 const flowerRoot=new THREE.Group();scene.add(flowerRoot);
 const stemGroup=new THREE.Group();scene.add(stemGroup);
 const stemGeo=new THREE.CylinderGeometry(.105,.16,6,24,1,true);
-const stemMat=new THREE.MeshBasicMaterial({map:greenTex,side:THREE.DoubleSide,transparent:true,opacity:.95});
+const stemMat=new THREE.MeshPhongMaterial({map:greenTex,color:'#6dbb82',side:THREE.DoubleSide,transparent:true,opacity:.98,shininess:20,specular:0x416b4b});
 const stem=new THREE.Mesh(stemGeo,stemMat);stem.position.y=3;stemGroup.add(stem);
 stemGroup.scale.y=.001;
 
 function petalGeometry(L,W,phi,bend,seed){
-  // One cupped petal: local +X points outward from the flower centre.
-  const U=30,V=16,positions=[],uv=[],indices=[];
+  // Broad, softly cupped rose petal with a ruffled scalloped rim.
+  // Local +X points outward; the undulating edge creates the layered,
+  // many-folded silhouette seen in a densely opened rose.
+  const U=42,V=28,positions=[],uv=[],indices=[];
   for(let i=0;i<=U;i++){
     const u=i/U;
-    const shape=Math.pow(Math.max(0,Math.sin(Math.PI*Math.pow(u,.82))),.72);
-    const radial=.12+L*u;
+    const base=Math.pow(Math.max(0,Math.sin(Math.PI*Math.pow(u,.78))),.48);
+    const radial=.10+L*u;
     for(let j=0;j<=V;j++){
       const v=j/V*2-1;
-      const width=W*shape*v;
-      const x=radial;
+      const ripple=1+.055*Math.sin(v*13+seed*2.7)+.025*Math.sin(v*27-seed*1.9);
+      const edgeLift=.10*Math.cos(v*13+seed*3.8)*Math.pow(u,.75);
+      const width=W*base*v*ripple;
+      const x=radial + .035*Math.sin(v*2.4+seed)*u;
       const z=width;
-      const cup=.28*shape*(v*v)+.10*Math.sin(Math.PI*u)+L*u*Math.sin(phi);
-      const y=.04+cup+bend*u*u*.10;
+      const centerRidge=.075*base*(1-Math.abs(v));
+      const cup=.20*base*(v*v)+centerRidge+.045*Math.sin(Math.PI*u)
+        +L*u*Math.sin(phi)+edgeLift;
+      const y=.025+cup+bend*u*u*.06;
       positions.push(x,y,z);
       uv.push(u,j/V);
     }
@@ -142,9 +148,10 @@ const GOLDEN=137.50776*Math.PI/180;
 const palette=['#f17aaa','#e94f96','#f7a4c5','#fbd0dc','#c92d78'];
 // Three overlapping rings create a recognisable, full rose rather than a single curled leaf.
 const rings=[
-  {count:13,L:2.75,W:.92,tilt:.10,base:6.02,offset:0},
-  {count:11,L:2.18,W:.78,tilt:.27,base:6.10,offset:.20},
-  {count:9,L:1.52,W:.62,tilt:.52,base:6.18,offset:.42}
+  {count:17,L:2.65,W:1.08,tilt:-.045,base:5.98,offset:0},
+  {count:15,L:2.28,W:1.00,tilt:.035,base:6.04,offset:.19},
+  {count:12,L:1.78,W:.82,tilt:.16,base:6.12,offset:.43},
+  {count:9,L:1.28,W:.64,tilt:.31,base:6.20,offset:.67}
 ];
 let petalIndex=0;
 for(let r=0;r<rings.length;r++){
@@ -154,7 +161,7 @@ for(let r=0;r<rings.length;r++){
     const g=petalGeometry(ring.L*(.94+rnd()*.12),ring.W*(.92+rnd()*.16),ring.tilt+(rnd()-.5)*.08,0,theta);
     const col=palette[Math.floor(rnd()*palette.length)];
     const tex=(petalIndex%6===0)?paleTex:pinkTex;
-    const mat=new THREE.MeshBasicMaterial({map:tex,color:col,side:THREE.DoubleSide,transparent:true,opacity:.98,depthWrite:true});
+    const mat=new THREE.MeshPhongMaterial({map:tex,color:col,side:THREE.DoubleSide,transparent:true,opacity:.99,depthWrite:true,shininess:24,specular:0x6b3048});
     const mesh=new THREE.Mesh(g,mat);
     mesh.position.y=ring.base;
     mesh.rotation.y=theta;
@@ -166,8 +173,8 @@ for(let r=0;r<rings.length;r++){
 // A tight inner spiral gives the centre the layered look of a rose bud.
 for(let i=0;i<7;i++){
   const theta=i*GOLDEN;
-  const g=petalGeometry(1.02,.43,.78,0,theta);
-  const mesh=new THREE.Mesh(g,new THREE.MeshBasicMaterial({map:paleTex,color:'#f7a4c5',side:THREE.DoubleSide,transparent:true,opacity:1,depthWrite:true}));
+  const g=petalGeometry(1.12,.56,.58,0,theta);
+  const mesh=new THREE.Mesh(g,new THREE.MeshPhongMaterial({map:paleTex,color:'#f7a4c5',side:THREE.DoubleSide,transparent:true,opacity:1,depthWrite:true,shininess:30,specular:0x8a4962}));
   mesh.position.y=6.25;mesh.rotation.y=theta;mesh.scale.set(.025,.025,.025);
   flowerRoot.add(mesh);petals.push({mesh,k:.95});
 }
@@ -175,20 +182,94 @@ for(let i=0;i<7;i++){
 for(let i=0;i<5;i++){
   const theta=i*Math.PI*2/5+.3;
   const g=petalGeometry(1.15,.34,12*Math.PI/180,25*Math.PI/180,theta);
-  const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({map:greenTex,color:'#6cbd88',side:THREE.DoubleSide,transparent:true,opacity:.95,depthWrite:false}));
+  const m=new THREE.Mesh(g,new THREE.MeshPhongMaterial({map:greenTex,color:'#6cbd88',side:THREE.DoubleSide,transparent:true,opacity:.96,depthWrite:false,shininess:18,specular:0x426c4b}));
   m.position.y=5.9;m.rotation.y=theta;m.scale.set(.02,.02,.02);flowerRoot.add(m);
   petals.push({mesh:m,k:0,leaf:true});
 }
-// Three broad text-covered leaves along the curved stem.
-const leafMat=new THREE.MeshBasicMaterial({map:greenTex,color:'#65bd89',side:THREE.DoubleSide,transparent:true,opacity:.92});
-for(const cfg of [{y:1.6,a:205,l:2.3},{y:2.8,a:28,l:2.0},{y:3.8,a:118,l:1.45}]){
-  const group=new THREE.Group();group.position.set(0,cfg.y,0);group.rotation.y=cfg.a*Math.PI/180;group.rotation.z=-.48;
-  const geo=new THREE.PlaneGeometry(cfg.l,1.05,24,8);
-  const p=geo.attributes.position;
-  for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i);p.setZ(i,.18*Math.sin(x*2.2)*(1-y*y));}
-  geo.computeVertexNormals();const leaf=new THREE.Mesh(geo,leafMat);leaf.rotation.x=-.55;leaf.position.x=cfg.l*.48;leaf.scale.set(.01,.01,.01);group.add(leaf);stemGroup.add(group);
-  gsap.to(leaf.scale,{x:1,y:1,z:1,duration:2.8,delay:4+cfg.y*.5,ease:'back.out(1.2)'});
+// Three sculpted, tapered leaves along the stem, each with a raised midrib.
+const leafMat=new THREE.MeshPhongMaterial({
+  map:greenTex,color:'#79bd83',side:THREE.DoubleSide,
+  transparent:true,opacity:.98,shininess:28,specular:0x355b3c
+});
+const veinMat=new THREE.MeshPhongMaterial({
+  color:'#a0d49a',transparent:true,opacity:.82,shininess:36
+});
+const leafGroups=[];
+function makeLeafGeometry(length,width,seed){
+  const U=36,V=18,positions=[],uv=[],indices=[];
+  for(let i=0;i<=U;i++){
+    const u=i/U;
+    const taper=Math.pow(Math.max(0,Math.sin(Math.PI*Math.pow(u,.88))),.82);
+    for(let j=0;j<=V;j++){
+      const v=j/V*2-1;
+      const half=width*.5*taper*(1+.035*Math.sin(v*9+seed));
+      const x=length*u;
+      const z=half*v;
+      const y=.16*Math.sin(Math.PI*u)+.13*taper*(1-v*v)
+        +.025*Math.sin(u* Math.PI*5+seed)*Math.abs(v);
+      positions.push(x,y,z);
+      uv.push(u,(v+1)*.5);
+    }
+  }
+  for(let i=0;i<U;i++)for(let j=0;j<V;j++){
+    const a=i*(V+1)+j,b=a+V+1;
+    indices.push(a,b,a+1,b,b+1,a+1);
+  }
+  const g=new THREE.BufferGeometry();
+  g.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
+  g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
+  g.setIndex(indices);g.computeVertexNormals();
+  return g;
 }
+const leafConfigs=[
+  {y:1.35,a:208,l:2.25,w:.92,tilt:-.23},
+  {y:2.65,a:24,l:2.05,w:.84,tilt:.18},
+  {y:3.85,a:145,l:1.62,w:.70,tilt:.30}
+];
+leafConfigs.forEach((cfg,index)=>{
+  const group=new THREE.Group();
+  group.position.set(0,cfg.y,0);
+  group.rotation.y=cfg.a*Math.PI/180;
+  group.rotation.z=cfg.tilt;
+  group.scale.set(.001,.001,.001);
+  const leaf=new THREE.Mesh(makeLeafGeometry(cfg.l,cfg.w,index+1),leafMat);
+  group.add(leaf);
+
+  // A fine raised vein follows the centre of the leaf from stem to tip.
+  const veinPoints=[];
+  for(let n=0;n<=16;n++){
+    const u=n/16;
+    veinPoints.push(new THREE.Vector3(
+      cfg.l*u,
+      .16*Math.sin(Math.PI*u)+.14*Math.pow(Math.max(0,Math.sin(Math.PI*Math.pow(u,.88))),.82)+.012,
+      0
+    ));
+  }
+  const veinCurve=new THREE.CatmullRomCurve3(veinPoints);
+  const vein=new THREE.Mesh(
+    new THREE.TubeGeometry(veinCurve,32,.012,5,false),veinMat
+  );
+  group.add(vein);
+
+  // Fine diagonal veins branch from the midrib toward both edges.
+  for(let n=1;n<=5;n++){
+    const u=n/6;
+    const taper=Math.pow(Math.max(0,Math.sin(Math.PI*Math.pow(u,.88))),.82);
+    for(const side of [-1,1]){
+      const branchCurve=new THREE.CatmullRomCurve3([
+        new THREE.Vector3(cfg.l*u,.16*Math.sin(Math.PI*u)+.14*taper+.018,0),
+        new THREE.Vector3(cfg.l*(u+.07),.16*Math.sin(Math.PI*(u+.07))+.10*taper,side*cfg.w*.19*taper),
+        new THREE.Vector3(cfg.l*(u+.12),.16*Math.sin(Math.PI*(u+.12))+.055*taper,side*cfg.w*.43*taper)
+      ]);
+      group.add(new THREE.Mesh(
+        new THREE.TubeGeometry(branchCurve,10,.0045,4,false),veinMat
+      ));
+    }
+  }
+  stemGroup.add(group);
+  leafGroups.push({group,baseRotation:cfg.tilt,delay:2.5+index*.65});
+});
+
 // Hundreds of multilingual love phrases travel inward and gather on the
 // petal surfaces. As each stream arrives, the corresponding petal opens.
 const wordStreams=[];
@@ -274,18 +355,23 @@ function play(){
   if(timeline)timeline.kill();
   controls.enabled=false;controls.reset();
   camera.position.set(0,7.4,18);
-  camera.lookAt(0,3.55,0);
+  controls.target.set(0,3.55,0);
+  camera.lookAt(controls.target);
   flowerRoot.rotation.set(0,0,0);
   stemGroup.scale.y=.001;
+  leafGroups.forEach(({group})=>group.scale.set(.001,.001,.001));
   petals.forEach(({mesh})=>mesh.scale.set(.025,.025,.025));
   wordStreams.forEach(({sprite,start})=>{
     sprite.position.copy(start);
     sprite.material.opacity=0;
     sprite.visible=true;
   });
-  timeline=gsap.timeline({onComplete:()=>{controls.enabled=true;controls.target.set(0,3.8,0)}});
+  timeline=gsap.timeline({onComplete:()=>{controls.target.set(0,6.05,0);controls.enabled=true;}});
   timeline.to(stemGroup.scale,{y:1,duration:2.2,ease:'power2.out'},0);
   timeline.to(stemGroup.position,{y:0,duration:2.2,ease:'power2.out'},0);
+  leafGroups.forEach(({group,delay})=>{
+    timeline.to(group.scale,{x:1,y:1,z:1,duration:1.9,ease:'power2.out'},delay);
+  });
   petals.forEach(({mesh,k},i)=>{
     const delay=.95+k*.62+(i%5)*.045;
     timeline.to(mesh.scale,{x:1,y:1,z:1,duration:1.55,ease:'back.out(1.35)'},delay);
@@ -300,6 +386,18 @@ function play(){
     },delay);
     timeline.to(sprite.material,{opacity:0,duration:.42,ease:'power1.in'},delay+duration-.3);
   });
+
+  // Smooth cinematic push-in: follow the gathering words toward the rose
+  // petals, then hold the close framing while the bloom finishes opening.
+  timeline.to(controls.target,{
+    x:0,y:6.05,z:0,
+    duration:4.6,ease:'power3.inOut'
+  },3.1);
+  timeline.to(camera.position,{
+    x:0,y:10.35,z:12.8,
+    duration:4.6,ease:'power3.inOut',
+    onUpdate:()=>camera.lookAt(controls.target)
+  },3.1);
   timeline.to({}, {duration:7.2},0);
 }
 document.getElementById('replay').addEventListener('click',play);
@@ -312,8 +410,13 @@ function animate(){
   requestAnimationFrame(animate);
   const t=clock.getElapsedTime();
   dust.position.y=(t*.05)%1;
-  petals.forEach(({mesh,k,leaf},i)=>{if(controls.enabled&&!leaf)mesh.rotation.z=Math.sin(t*.42+i*.17)*.008});
-  if(controls.enabled)flowerRoot.rotation.y+=.00035;
+  petals.forEach(({mesh,k,leaf},i)=>{if(controls.enabled&&!leaf)mesh.rotation.z=Math.sin(t*.42+i*.17)*.006});
+  if(controls.enabled) {
+    flowerRoot.rotation.y+=.00022;
+    leafGroups.forEach(({group,baseRotation},i)=>{
+      group.rotation.z=baseRotation+Math.sin(t*.75+i*1.3)*.018;
+    });
+  }
   controls.update();composer.render();
 }
 animate();
